@@ -16,11 +16,7 @@
       --border: #e5e7eb;
       --accent: #18181b;
       --ok: #166534;
-      --ok-bg: #f0fdf4;
-      --warn: #92400e;
-      --warn-bg: #fffbeb;
       --bad: #991b1b;
-      --bad-bg: #fef2f2;
     }
 
     * { box-sizing: border-box; }
@@ -257,8 +253,7 @@
   <header>
     <h1>Substitution Staffing Calculator</h1>
     <p class="subtitle">
-      Sensitivity calculator for daily demand, existing staff capacity,
-      intern trade-offs and peak-slot coverage
+      Compare daily demand, staff capacity and intern scenarios
     </p>
   </header>
 
@@ -306,8 +301,7 @@
     </div>
 
     <p class="note">
-      One period represents one 40-minute class. Daily demand is estimated
-      from the assumed absence rate and affected periods per absent teacher.
+      One period = one 40-minute class.
     </p>
 
     <table style="margin-top: 14px;">
@@ -335,8 +329,7 @@
     </table>
 
     <p class="note">
-      Sensitivity matrix uses 3%, 5% and 8% absence-rate scenarios,
-      alongside the selected active absence rate.
+      Compares 3%, 5% and 8% absence rates.
     </p>
   </section>
 
@@ -385,7 +378,7 @@
       </div>
     </div>
 
-    <h3>Eligible staff capacity sensitivity (illustrative)</h3>
+    <h3>Eligible staff capacity sensitivity</h3>
 
     <div class="grid-3" style="margin-bottom: 10px;">
       <label>
@@ -418,10 +411,8 @@
     </table>
 
     <p class="note">
-      The weekly substitution cap is an illustrative workload limit per
-      eligible staff member. Daily capacity is an average derived by
-      spreading this limit across working days. Actual availability depends
-      on period-wise timetables, subject suitability and school eligibility.
+      Weekly limits are spread across working days.
+      Actual availability depends on timetables and school eligibility.
     </p>
   </section>
 
@@ -469,17 +460,12 @@
     </table>
 
     <p class="note">
-      Daily capacity = interns × supervision periods per intern.
-      Actual coverage cannot exceed residual demand after existing staff
-      capacity. Annual uncovered periods assume the same average daily
-      demand across the entered working days per year.
+      Coverage is limited to demand remaining after existing staff.
     </p>
 
     <p class="note">
-      Costs assume a linear rate of ₹2.5 lakh per intern annually by default.
-      Smaller-team costs are proportional estimates, not confirmed quotations.
-      Additional teacher substitution compensation and other operating costs
-      are excluded.
+      Smaller-team costs are proportional estimates.
+      Other operating costs are excluded.
     </p>
   </section>
 
@@ -489,7 +475,7 @@
   <section>
     <div class="section-head">
       <h2>4. Peak-Slot Coverage Check</h2>
-      <span class="tag-label">Illustrative example — not actual school data</span>
+      <span class="tag-label">Example inputs</span>
     </div>
 
     <div class="grid" style="margin-bottom: 14px;">
@@ -610,10 +596,7 @@
     </table>
 
     <p class="note">
-      Teacher and intern allocations are limited by their respective
-      aggregate daily capacity pools. The example illustrates how
-      simultaneous demand and period-specific availability can create
-      localised shortages even where aggregate daily capacity appears sufficient.
+      Shows how shortages can arise in specific periods.
     </p>
 
     <p class="note" id="slotPoolNote"></p>
@@ -623,12 +606,7 @@
   <!-- DISCLAIMER -->
 
   <div class="safeguard">
-    All absence rates, teaching periods, available staff capacity and
-    intern productivity figures are scenario assumptions until validated
-    against school records. Outputs represent estimated capacity, not
-    confirmed operational coverage. Peak-slot inputs are illustrative and
-    must be replaced with actual period-wise demand and availability before
-    operational decisions are made.
+    Update assumptions with school data before making a hiring decision.
   </div>
 
 </div>
@@ -834,26 +812,16 @@
     let totalInternUsed = 0;
     let totalGap = 0;
 
-    let anyStaffTrimmed = false;
-    let anyInternTrimmed = false;
-
     document.querySelectorAll("#slotsBody tr").forEach(row => {
 
       const need = inputNum(row.querySelector(".slot-need"));
       const staffAvail = inputNum(row.querySelector(".slot-staff"));
       const internAvail = inputNum(row.querySelector(".slot-intern"));
 
-      // Teacher allocation is limited by slot availability
-      // and remaining aggregate daily staff capacity.
-
       const staffCapForSlot = Math.min(
         staffAvail,
         remainingStaffPool
       );
-
-      if (staffCapForSlot < staffAvail) {
-        anyStaffTrimmed = true;
-      }
 
       const teacherCov = Math.min(
         need,
@@ -870,17 +838,10 @@
         need - teacherCov
       );
 
-      // Intern allocation is limited by slot availability
-      // and remaining aggregate daily intern capacity.
-
       const internCapForSlot = Math.min(
         internAvail,
         remainingInternPool
       );
-
-      if (internCapForSlot < internAvail) {
-        anyInternTrimmed = true;
-      }
 
       const internCov = Math.min(
         afterTeacher,
@@ -933,30 +894,10 @@
     const staffUsed = mainStaff.capacity - remainingStaffPool;
     const internUsed = peakInternCapacity - remainingInternPool;
 
-    const trimNotes = [];
-
-    if (anyStaffTrimmed) {
-      trimNotes.push(
-        "Teacher allocations were limited by aggregate daily staff capacity."
-      );
-    }
-
-    if (anyInternTrimmed) {
-      trimNotes.push(
-        "Intern allocations were limited by aggregate daily intern capacity."
-      );
-    }
-
-    const trimNote = trimNotes.length
-      ? " " + trimNotes.join(" ")
-      : "";
-
     $("slotPoolNote").textContent =
-      `Teacher cover: ${fmtNum(staffUsed)} of ${fmtNum(mainStaff.capacity)} ` +
-      `aggregate daily periods used. Intern cover: ${fmtNum(internUsed)} ` +
-      `of ${fmtNum(peakInternCapacity)} aggregate daily periods used. ` +
-      `Allocation follows the order of slots listed.` +
-      trimNote;
+      `Teacher cover: ${fmtNum(staffUsed)} of ${fmtNum(mainStaff.capacity)} periods. ` +
+      `Intern cover: ${fmtNum(internUsed)} of ${fmtNum(peakInternCapacity)} periods. ` +
+      `Allocation follows the order of slots listed.`;
 
   }
 
