@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>21K Substitution Staffing Calculator</title>
+
   <style>
     :root {
       --bg: #fafafa;
@@ -37,9 +39,7 @@
       margin: 0 auto;
     }
 
-    header {
-      margin-bottom: 20px;
-    }
+    header { margin-bottom: 20px; }
 
     h1 {
       font-size: 1.35rem;
@@ -250,41 +250,64 @@
     }
 
     @media (max-width: 640px) {
+      body { padding: 20px 12px; }
       .grid-3 { grid-template-columns: 1fr; }
+
+      section { padding: 14px; }
+
+      table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="wrap">
+
     <header>
       <h1>Substitution Staffing Calculator</h1>
-      <p class="subtitle">Sensitivity calculator for 21K daily demand, existing staff capacity, intern trade-off, and peak-slot coverage</p>
+      <p class="subtitle">
+        Sensitivity calculator for 21K daily demand, existing staff capacity,
+        intern trade-off, and peak-slot coverage
+      </p>
     </header>
+
+    <!-- SECTION 1: DEMAND -->
 
     <section>
       <div class="section-head">
         <h2>1. Demand Scenarios</h2>
       </div>
+
       <div class="grid">
         <label>
           Total teachers
           <input id="totalTeachers" type="number" min="0" value="300" />
         </label>
+
         <label>
           Total sections
           <input id="totalSections" type="number" min="0" value="150" />
         </label>
+
         <label>
           Working days / year
           <input id="workingDays" type="number" min="1" value="200" />
         </label>
+
         <label>
           Active absence rate (%)
-          <input id="activeRatePct" type="number" min="0" max="100" step="0.5" value="5" />
+          <input id="activeRatePct" type="number" min="0" max="100"
+            step="0.5" value="5" />
         </label>
+
         <label>
           Periods / absent teacher
-          <input id="activePeriods" type="number" min="0" step="0.5" value="4" />
+          <input id="activePeriods" type="number" min="0"
+            step="0.5" value="4" />
         </label>
       </div>
 
@@ -293,6 +316,7 @@
           <div class="k">Teachers absent / day</div>
           <div class="v" id="absentTeachers">0</div>
         </div>
+
         <div class="out-card">
           <div class="k">Daily substitution demand</div>
           <div class="v" id="dailyDemand">0</div>
@@ -303,35 +327,62 @@
         <thead>
           <tr>
             <th>Absence rate</th>
-            <th><input id="per1" class="inline-input" type="number" min="0" step="1" value="3" aria-label="Period option 1" /> periods</th>
-            <th><input id="per2" class="inline-input" type="number" min="0" step="1" value="4" aria-label="Period option 2" /> periods</th>
-            <th><input id="per3" class="inline-input" type="number" min="0" step="1" value="5" aria-label="Period option 3" /> periods</th>
+            <th>
+              <input id="per1" class="inline-input" type="number"
+                min="0" step="1" value="3"
+                aria-label="Period option 1" /> periods
+            </th>
+            <th>
+              <input id="per2" class="inline-input" type="number"
+                min="0" step="1" value="4"
+                aria-label="Period option 2" /> periods
+            </th>
+            <th>
+              <input id="per3" class="inline-input" type="number"
+                min="0" step="1" value="5"
+                aria-label="Period option 3" /> periods
+            </th>
           </tr>
         </thead>
         <tbody id="matrixBody"></tbody>
       </table>
+
+      <p class="note">
+        Section count provides school-scale context and is not directly
+        used in the current demand calculation.
+      </p>
     </section>
+
+
+    <!-- SECTION 2: EXISTING STAFF CAPACITY -->
 
     <section>
       <div class="section-head">
         <h2>2. Existing Staff Capacity</h2>
       </div>
+
       <div class="grid">
         <label>
           Eligible teachers / facilitators
           <input id="eligibleTeachers" type="number" min="0" value="200" />
         </label>
+
         <label>
           Free eligible periods / day
-          <input id="freePeriods" type="number" min="0" step="0.5" value="100" />
+          <input id="freePeriods" type="number" min="0"
+            step="0.5" value="100" />
         </label>
+
         <label>
           Weekly substitution cap
-          <input id="weeklyCap" type="number" min="0" step="0.5" value="2" />
+          <input id="weeklyCap" type="number" min="0"
+            step="0.5" value="2" />
         </label>
+
         <label>
           Working days / week
-          <input id="daysPerWeek" type="number" min="1" max="7" value="5" />
+          <input id="daysPerWeek" type="number" min="1"
+            max="7" value="5" />
         </label>
       </div>
 
@@ -340,10 +391,12 @@
           <div class="k">Daily capacity allowed by weekly cap</div>
           <div class="v" id="capPool">0</div>
         </div>
+
         <div class="out-card">
           <div class="k">Usable existing staff capacity</div>
           <div class="v" id="staffCapacity">0</div>
         </div>
+
         <div class="out-card">
           <div class="k">Aggregate capacity status</div>
           <div class="v" id="staffStatus">-</div>
@@ -351,20 +404,24 @@
       </div>
 
       <h3>Eligible staff capacity sensitivity (illustrative)</h3>
+
       <div class="grid-3" style="margin-bottom: 10px;">
         <label>
           Low eligible staff
           <input id="sensLow" type="number" min="0" value="100" />
         </label>
+
         <label>
           Medium eligible staff
           <input id="sensMed" type="number" min="0" value="150" />
         </label>
+
         <label>
           High eligible staff
           <input id="sensHigh" type="number" min="0" value="200" />
         </label>
       </div>
+
       <table>
         <thead>
           <tr>
@@ -379,26 +436,36 @@
       </table>
     </section>
 
+
+    <!-- SECTION 3: INTERN COMPARISON -->
+
     <section>
       <div class="section-head">
         <h2>3. Intern Comparison</h2>
       </div>
+
       <div class="grid">
         <label>
           Number of interns
           <input id="internCount" type="number" min="0" value="10" />
         </label>
+
         <label>
           Periods / intern / day
-          <input id="internCapPerDay" type="number" min="0" step="0.5" value="5" />
+          <input id="internCapPerDay" type="number" min="0"
+            step="0.5" value="5" />
         </label>
+
         <label>
           Annual cost / intern (₹ lakh)
-          <input id="internCostLakh" type="number" min="0" step="0.5" value="2.5" />
+          <input id="internCostLakh" type="number" min="0"
+            step="0.5" value="2.5" />
         </label>
+
         <label>
           Annual staff substitution comp. (₹ lakh)
-          <input id="staffCompLakh" type="number" min="0" step="0.5" value="0" />
+          <input id="staffCompLakh" type="number" min="0"
+            step="0.5" value="0" />
         </label>
       </div>
 
@@ -407,26 +474,32 @@
           <div class="k">Residual demand</div>
           <div class="v" id="residualDemand">0</div>
         </div>
+
         <div class="out-card">
           <div class="k">Intern daily capacity</div>
           <div class="v" id="internCapacity">0</div>
         </div>
+
         <div class="out-card">
           <div class="k">Actual intern coverage</div>
           <div class="v" id="internCoverage">0</div>
         </div>
+
         <div class="out-card">
           <div class="k">Remaining uncovered / day</div>
           <div class="v" id="remainingGap">0</div>
         </div>
+
         <div class="out-card">
           <div class="k">Selected intern option cost (not actual spend)</div>
           <div class="v" id="annualInternCost">₹0 lakh</div>
         </div>
+
         <div class="out-card">
-          <div class="k">Total annual cost (selected option + comp.)</div>
+          <div class="k">Total annual cost (selected option + fixed comp.)</div>
           <div class="v" id="totalAnnualCost">₹0 lakh</div>
         </div>
+
         <div class="out-card">
           <div class="k">Annual uncovered periods</div>
           <div class="v" id="annualGap">0</div>
@@ -440,21 +513,30 @@
             <th>Daily capacity</th>
             <th>Actual coverage</th>
             <th>Option cost / yr</th>
-            <th>Total cost / yr</th>
             <th>Uncovered / day</th>
             <th>Uncovered / year</th>
           </tr>
         </thead>
         <tbody id="internTableBody"></tbody>
       </table>
+
       <p class="note" id="compNote"></p>
+
+      <p class="note">
+        Option costs assume a linear cost of ₹2.5 lakh per intern annually
+        by default. Actual costs for smaller teams are subject to confirmation.
+      </p>
     </section>
+
+
+    <!-- SECTION 4: PEAK-SLOT CHECK -->
 
     <section>
       <div class="section-head">
         <h2>4. Peak-Slot Check</h2>
         <span class="tag-label">Illustrative example (not actual school data)</span>
       </div>
+
       <table>
         <thead>
           <tr>
@@ -465,59 +547,90 @@
             <th>Uncovered</th>
           </tr>
         </thead>
+
         <tbody id="slotsBody">
           <tr>
             <td>Slot 1</td>
-            <td><input class="slot-need" type="number" min="0" value="20" aria-label="Slot 1 demand" /></td>
+            <td>
+              <input class="slot-need" type="number" min="0"
+                value="20" aria-label="Slot 1 demand" />
+            </td>
             <td>
               <div class="slot-cell-wrap">
-                <input class="slot-staff" type="number" min="0" value="15" aria-label="Slot 1 teacher cover" />
-                <span class="alloc-sub">→ <span class="slot-staff-used">15</span></span>
+                <input class="slot-staff" type="number" min="0"
+                  value="15" aria-label="Slot 1 teacher cover" />
+                <span class="alloc-sub">
+                  → <span class="slot-staff-used">15</span>
+                </span>
               </div>
             </td>
             <td>
               <div class="slot-cell-wrap">
-                <input class="slot-intern" type="number" min="0" value="0" aria-label="Slot 1 intern cover" />
-                <span class="alloc-sub">→ <span class="slot-intern-used">0</span></span>
+                <input class="slot-intern" type="number" min="0"
+                  value="0" aria-label="Slot 1 intern cover" />
+                <span class="alloc-sub">
+                  → <span class="slot-intern-used">0</span>
+                </span>
               </div>
             </td>
             <td class="slot-gap calc-cell">5</td>
           </tr>
+
           <tr>
             <td>Slot 2</td>
-            <td><input class="slot-need" type="number" min="0" value="25" aria-label="Slot 2 demand" /></td>
+            <td>
+              <input class="slot-need" type="number" min="0"
+                value="25" aria-label="Slot 2 demand" />
+            </td>
             <td>
               <div class="slot-cell-wrap">
-                <input class="slot-staff" type="number" min="0" value="15" aria-label="Slot 2 teacher cover" />
-                <span class="alloc-sub">→ <span class="slot-staff-used">15</span></span>
+                <input class="slot-staff" type="number" min="0"
+                  value="15" aria-label="Slot 2 teacher cover" />
+                <span class="alloc-sub">
+                  → <span class="slot-staff-used">15</span>
+                </span>
               </div>
             </td>
             <td>
               <div class="slot-cell-wrap">
-                <input class="slot-intern" type="number" min="0" value="10" aria-label="Slot 2 intern cover" />
-                <span class="alloc-sub">→ <span class="slot-intern-used">10</span></span>
+                <input class="slot-intern" type="number" min="0"
+                  value="10" aria-label="Slot 2 intern cover" />
+                <span class="alloc-sub">
+                  → <span class="slot-intern-used">10</span>
+                </span>
               </div>
             </td>
             <td class="slot-gap calc-cell">0</td>
           </tr>
+
           <tr>
             <td>Slot 3</td>
-            <td><input class="slot-need" type="number" min="0" value="15" aria-label="Slot 3 demand" /></td>
+            <td>
+              <input class="slot-need" type="number" min="0"
+                value="15" aria-label="Slot 3 demand" />
+            </td>
             <td>
               <div class="slot-cell-wrap">
-                <input class="slot-staff" type="number" min="0" value="10" aria-label="Slot 3 teacher cover" />
-                <span class="alloc-sub">→ <span class="slot-staff-used">10</span></span>
+                <input class="slot-staff" type="number" min="0"
+                  value="10" aria-label="Slot 3 teacher cover" />
+                <span class="alloc-sub">
+                  → <span class="slot-staff-used">10</span>
+                </span>
               </div>
             </td>
             <td>
               <div class="slot-cell-wrap">
-                <input class="slot-intern" type="number" min="0" value="0" aria-label="Slot 3 intern cover" />
-                <span class="alloc-sub">→ <span class="slot-intern-used">0</span></span>
+                <input class="slot-intern" type="number" min="0"
+                  value="0" aria-label="Slot 3 intern cover" />
+                <span class="alloc-sub">
+                  → <span class="slot-intern-used">0</span>
+                </span>
               </div>
             </td>
             <td class="slot-gap calc-cell">5</td>
           </tr>
         </tbody>
+
         <tfoot>
           <tr>
             <td>Total</td>
@@ -528,17 +641,33 @@
           </tr>
         </tfoot>
       </table>
-      <p class="note">This example illustrates how simultaneous demand and timetable constraints can create localised shortages even where aggregate daily capacity appears sufficient. It is not reconciled to the active aggregate scenario.</p>
+
+      <p class="note">
+        This example illustrates how simultaneous demand and timetable
+        constraints can create localised shortages even where aggregate
+        daily capacity appears sufficient. It is not reconciled to the
+        active aggregate scenario.
+      </p>
+
       <p class="note" id="slotPoolNote"></p>
     </section>
 
+
+    <!-- DISCLAIMER -->
+
     <div class="safeguard">
-      All absence rates, teaching periods, available staff capacity and intern productivity figures are scenario assumptions until validated against school records. Outputs represent estimated capacity, not confirmed operational coverage.
+      All absence rates, teaching periods, available staff capacity and
+      intern productivity figures are scenario assumptions until validated
+      against school records. Outputs represent estimated capacity, not
+      confirmed operational coverage.
     </div>
+
   </div>
+
 
   <script>
     const benchmarks = [0, 3, 5, 10];
+
     const $ = (id) => document.getElementById(id);
 
     function num(id) {
@@ -556,14 +685,21 @@
 
     function staffCapFor(eligible, freePeriods, weeklyCap, daysPerWeek) {
       const capPool = (eligible * weeklyCap) / daysPerWeek;
-      return { capPool, capacity: Math.min(freePeriods, capPool) };
+
+      return {
+        capPool,
+        capacity: Math.min(freePeriods, capPool)
+      };
     }
 
+
     function calculate() {
-      // 1. Demand
+
+      // 1. DEMAND
+
       const totalTeachers = num("totalTeachers");
       const workingDays = Math.max(1, num("workingDays"));
-      const activeRate = num("activeRatePct") / 100;
+      const activeRate = Math.min(100, num("activeRatePct")) / 100;
       const activePeriods = num("activePeriods");
 
       const absentTeachers = totalTeachers * activeRate;
@@ -573,32 +709,66 @@
       $("dailyDemand").textContent = fmtNum(dailyDemand);
 
       const baseRates = [0.03, 0.05, 0.08];
-      const periodOpts = [num("per1"), num("per2"), num("per3")];
-      const rates = baseRates.some((r) => Math.abs(r - activeRate) < 1e-9)
+
+      const periodOpts = [
+        num("per1"),
+        num("per2"),
+        num("per3")
+      ];
+
+      const rates = baseRates.some(
+        (r) => Math.abs(r - activeRate) < 1e-9
+      )
         ? baseRates
         : [...baseRates, activeRate].sort((a, b) => a - b);
 
       $("matrixBody").innerHTML = rates.map((r) => {
+
         const cells = periodOpts.map((p) => {
+
           const val = totalTeachers * r * p;
+
           const isSelected =
-            Math.abs(r - activeRate) < 1e-9 && Math.abs(p - activePeriods) < 1e-9;
-          return `<td class="calc-cell ${isSelected ? "selected-cell" : ""}">${fmtNum(val)}</td>`;
+            Math.abs(r - activeRate) < 1e-9 &&
+            Math.abs(p - activePeriods) < 1e-9;
+
+          return `
+            <td class="calc-cell ${isSelected ? "selected-cell" : ""}">
+              ${fmtNum(val)}
+            </td>
+          `;
+
         }).join("");
-        return `<tr><td>${fmtNum(r * 100)}%</td>${cells}</tr>`;
+
+        return `
+          <tr>
+            <td>${fmtNum(r * 100)}%</td>
+            ${cells}
+          </tr>
+        `;
+
       }).join("");
 
-      // 2. Existing staff capacity & sensitivity
+
+      // 2. EXISTING STAFF CAPACITY
+
       const eligible = num("eligibleTeachers");
       const freePeriods = num("freePeriods");
       const weeklyCap = num("weeklyCap");
       const daysPerWeek = Math.max(1, num("daysPerWeek"));
 
-      const mainStaff = staffCapFor(eligible, freePeriods, weeklyCap, daysPerWeek);
+      const mainStaff = staffCapFor(
+        eligible,
+        freePeriods,
+        weeklyCap,
+        daysPerWeek
+      );
+
       $("capPool").textContent = fmtNum(mainStaff.capPool);
       $("staffCapacity").textContent = fmtNum(mainStaff.capacity);
 
       const statusEl = $("staffStatus");
+
       if (dailyDemand === 0 || mainStaff.capacity >= dailyDemand) {
         statusEl.innerHTML = `<span class="badge ok">Covered</span>`;
       } else if (mainStaff.capacity >= dailyDemand * 0.7) {
@@ -607,100 +777,194 @@
         statusEl.innerHTML = `<span class="badge bad">Shortfall</span>`;
       }
 
+
+      // STAFF SENSITIVITY
+
       const sensRows = [
         ["Low capacity", num("sensLow")],
         ["Medium capacity", num("sensMed")],
         ["High capacity", num("sensHigh")]
       ];
 
-      $("sensitivityBody").innerHTML = sensRows.map(([label, count]) => {
-        const s = staffCapFor(count, freePeriods, weeklyCap, daysPerWeek);
-        const res = Math.max(0, dailyDemand - s.capacity);
-        return `
-          <tr>
-            <td>${label}</td>
-            <td>${fmtNum(count)}</td>
-            <td class="calc-cell">${fmtNum(s.capPool)}</td>
-            <td class="calc-cell">${fmtNum(s.capacity)}</td>
-            <td class="calc-cell">${fmtNum(res)}</td>
-          </tr>
-        `;
-      }).join("");
+      $("sensitivityBody").innerHTML = sensRows.map(
+        ([label, count]) => {
 
-      // 3. Intern comparison & compensation
+          const s = staffCapFor(
+            count,
+            freePeriods,
+            weeklyCap,
+            daysPerWeek
+          );
+
+          const res = Math.max(0, dailyDemand - s.capacity);
+
+          return `
+            <tr>
+              <td>${label}</td>
+              <td>${fmtNum(count)}</td>
+              <td class="calc-cell">${fmtNum(s.capPool)}</td>
+              <td class="calc-cell">${fmtNum(s.capacity)}</td>
+              <td class="calc-cell">${fmtNum(res)}</td>
+            </tr>
+          `;
+
+        }
+      ).join("");
+
+
+      // 3. INTERN COMPARISON
+
       const internCount = num("internCount");
       const internCapPerDay = num("internCapPerDay");
       const internCostLakh = num("internCostLakh");
       const staffCompLakh = num("staffCompLakh");
 
-      const residualDemand = Math.max(0, dailyDemand - mainStaff.capacity);
+      const residualDemand = Math.max(
+        0,
+        dailyDemand - mainStaff.capacity
+      );
+
       const internCapacity = internCount * internCapPerDay;
-      const internCoverage = Math.min(residualDemand, internCapacity);
-      const remainingGap = Math.max(0, residualDemand - internCoverage);
+
+      const internCoverage = Math.min(
+        residualDemand,
+        internCapacity
+      );
+
+      const remainingGap = Math.max(
+        0,
+        residualDemand - internCoverage
+      );
+
       const annualInternCost = internCount * internCostLakh;
+
       const totalAnnualCost = annualInternCost + staffCompLakh;
+
       const annualGap = remainingGap * workingDays;
 
       $("residualDemand").textContent = fmtNum(residualDemand);
       $("internCapacity").textContent = fmtNum(internCapacity);
       $("internCoverage").textContent = fmtNum(internCoverage);
       $("remainingGap").textContent = fmtNum(remainingGap);
+
       $("annualInternCost").textContent = fmtLakh(annualInternCost);
       $("totalAnnualCost").textContent = fmtLakh(totalAnnualCost);
       $("annualGap").textContent = fmtNum(annualGap);
 
+
+      // INTERN BENCHMARK TABLE
+
       $("internTableBody").innerHTML = benchmarks.map((n) => {
+
         const cap = n * internCapPerDay;
+
         const cov = Math.min(residualDemand, cap);
+
         const gap = Math.max(0, residualDemand - cov);
+
         const iCost = n * internCostLakh;
-        const tCost = iCost + staffCompLakh;
+
         const yrGap = gap * workingDays;
+
         return `
           <tr>
             <td>${n}</td>
             <td class="calc-cell">${fmtNum(cap)}</td>
             <td class="calc-cell">${fmtNum(cov)}</td>
             <td class="calc-cell">${fmtLakh(iCost)}</td>
-            <td class="calc-cell">${fmtLakh(tCost)}</td>
             <td class="calc-cell">${fmtNum(gap)}</td>
             <td class="calc-cell">${fmtNum(yrGap)}</td>
           </tr>
         `;
+
       }).join("");
 
+
       const compClause = staffCompLakh > 0
-        ? `Total includes ₹${fmtNum(staffCompLakh)} lakh in staff substitution compensation.`
+        ? `Includes ₹${fmtNum(staffCompLakh)} lakh in fixed annual staff substitution compensation.`
         : "Excludes additional teacher substitution compensation (₹0 lakh unless supplied).";
+
       $("compNote").textContent =
         `Option cost reflects the selected ${fmtNum(internCount)}-intern scenario—not committed spend or a recommendation. ${compClause}`;
 
-      // 4. Independent illustrative peak-slot check (intern allocation capped by internCapacity)
+
+      // 4. INDEPENDENT PEAK-SLOT EXAMPLE
+
+      // Intern allocation is capped against the selected team's
+      // total daily intern capacity.
+
       let remainingInternPool = internCapacity;
 
       let totalNeed = 0;
       let totalStaffUsed = 0;
       let totalInternUsed = 0;
       let totalGap = 0;
+
       let anyInternTrimmed = false;
 
       document.querySelectorAll("#slotsBody tr").forEach((row) => {
-        const need = Math.max(0, parseFloat(row.querySelector(".slot-need").value) || 0);
-        const staffAvail = Math.max(0, parseFloat(row.querySelector(".slot-staff").value) || 0);
-        const internAvail = Math.max(0, parseFloat(row.querySelector(".slot-intern").value) || 0);
+
+        const need = Math.max(
+          0,
+          parseFloat(row.querySelector(".slot-need").value) || 0
+        );
+
+        const staffAvail = Math.max(
+          0,
+          parseFloat(row.querySelector(".slot-staff").value) || 0
+        );
+
+        const internAvail = Math.max(
+          0,
+          parseFloat(row.querySelector(".slot-intern").value) || 0
+        );
+
+
+        // Teacher coverage cannot exceed slot demand.
 
         const teacherCov = Math.min(need, staffAvail);
-        const afterTeacher = Math.max(0, need - teacherCov);
 
-        const internCapForSlot = Math.min(internAvail, remainingInternPool);
-        if (internCapForSlot < internAvail) anyInternTrimmed = true;
-        const internCov = Math.min(afterTeacher, internCapForSlot);
-        remainingInternPool = Math.max(0, remainingInternPool - internCov);
+        const afterTeacher = Math.max(
+          0,
+          need - teacherCov
+        );
 
-        const gap = Math.max(0, need - teacherCov - internCov);
 
-        row.querySelector(".slot-staff-used").textContent = fmtNum(teacherCov);
-        row.querySelector(".slot-intern-used").textContent = fmtNum(internCov);
+        // Intern coverage cannot exceed either slot availability
+        // or the remaining daily intern capacity.
+
+        const internCapForSlot = Math.min(
+          internAvail,
+          remainingInternPool
+        );
+
+        if (internCapForSlot < internAvail) {
+          anyInternTrimmed = true;
+        }
+
+        const internCov = Math.min(
+          afterTeacher,
+          internCapForSlot
+        );
+
+        remainingInternPool = Math.max(
+          0,
+          remainingInternPool - internCov
+        );
+
+        const gap = Math.max(
+          0,
+          need - teacherCov - internCov
+        );
+
+
+        // Update row outputs.
+
+        row.querySelector(".slot-staff-used").textContent =
+          fmtNum(teacherCov);
+
+        row.querySelector(".slot-intern-used").textContent =
+          fmtNum(internCov);
 
         totalNeed += need;
         totalStaffUsed += teacherCov;
@@ -708,30 +972,53 @@
         totalGap += gap;
 
         const cell = row.querySelector(".slot-gap");
+
         cell.textContent = fmtNum(gap);
-        cell.style.color = gap > 0 ? "var(--bad)" : "var(--ok)";
-        cell.style.fontWeight = gap > 0 ? "600" : "400";
+
+        cell.style.color = gap > 0
+          ? "var(--bad)"
+          : "var(--ok)";
+
+        cell.style.fontWeight = gap > 0
+          ? "600"
+          : "400";
+
       });
+
+
+      // Update peak-slot totals.
 
       $("totalNeed").textContent = fmtNum(totalNeed);
       $("totalStaff").textContent = fmtNum(totalStaffUsed);
       $("totalIntern").textContent = fmtNum(totalInternUsed);
       $("totalGap").textContent = fmtNum(totalGap);
 
+
+      // Show intern pool usage and any allocation cap.
+
       const usedIntern = internCapacity - remainingInternPool;
+
       const trimNote = anyInternTrimmed
         ? " Intern cover was trimmed to respect the daily intern capacity pool."
         : "";
+
       $("slotPoolNote").textContent =
         `Slot intern allocation is capped by Section 3 daily intern capacity (${fmtNum(usedIntern)} of ${fmtNum(internCapacity)} periods used).${trimNote}`;
+
     }
+
+
+    // RECALCULATE WHENEVER AN INPUT CHANGES
 
     document.querySelectorAll("input").forEach((el) => {
       el.addEventListener("input", calculate);
       el.addEventListener("change", calculate);
     });
 
+    // Initial calculation
+
     calculate();
+
   </script>
 </body>
 </html>
