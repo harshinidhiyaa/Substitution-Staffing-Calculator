@@ -63,10 +63,24 @@
       overflow: hidden;
     }
 
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
     h2 {
       font-size: 0.95rem;
       font-weight: 600;
-      margin: 0 0 14px;
+      margin: 0;
+    }
+
+    .tag-label {
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
     h3 {
@@ -231,7 +245,9 @@
     </header>
 
     <section>
-      <h2>1. Demand Scenarios</h2>
+      <div class="section-head">
+        <h2>1. Demand Scenarios</h2>
+      </div>
       <div class="grid">
         <label>
           Total teachers
@@ -280,7 +296,9 @@
     </section>
 
     <section>
-      <h2>2. Existing Staff Capacity</h2>
+      <div class="section-head">
+        <h2>2. Existing Staff Capacity</h2>
+      </div>
       <div class="grid">
         <label>
           Eligible teachers / facilitators
@@ -310,7 +328,7 @@
           <div class="v" id="staffCapacity">0</div>
         </div>
         <div class="out-card">
-          <div class="k">Coverage vs. daily demand</div>
+          <div class="k">Aggregate capacity status</div>
           <div class="v" id="staffStatus">-</div>
         </div>
       </div>
@@ -345,7 +363,9 @@
     </section>
 
     <section>
-      <h2>3. Intern Comparison</h2>
+      <div class="section-head">
+        <h2>3. Intern Comparison</h2>
+      </div>
       <div class="grid">
         <label>
           Number of interns
@@ -414,7 +434,10 @@
     </section>
 
     <section>
-      <h2>4. Peak-Slot Check</h2>
+      <div class="section-head">
+        <h2>4. Peak-Slot Check</h2>
+        <span class="tag-label">Illustrative peak-slot example</span>
+      </div>
       <table>
         <thead>
           <tr>
@@ -429,21 +452,21 @@
           <tr>
             <td>Slot 1</td>
             <td><input class="slot-need" type="number" min="0" value="20" /></td>
-            <td><input class="slot-staff" type="number" min="0" value="20" /></td>
+            <td><input class="slot-staff" type="number" min="0" value="15" /></td>
             <td><input class="slot-intern" type="number" min="0" value="0" /></td>
             <td class="slot-gap calc-cell">0</td>
           </tr>
           <tr>
             <td>Slot 2</td>
             <td><input class="slot-need" type="number" min="0" value="25" /></td>
-            <td><input class="slot-staff" type="number" min="0" value="25" /></td>
-            <td><input class="slot-intern" type="number" min="0" value="0" /></td>
+            <td><input class="slot-staff" type="number" min="0" value="15" /></td>
+            <td><input class="slot-intern" type="number" min="0" value="10" /></td>
             <td class="slot-gap calc-cell">0</td>
           </tr>
           <tr>
             <td>Slot 3</td>
             <td><input class="slot-need" type="number" min="0" value="15" /></td>
-            <td><input class="slot-staff" type="number" min="0" value="15" /></td>
+            <td><input class="slot-staff" type="number" min="0" value="10" /></td>
             <td><input class="slot-intern" type="number" min="0" value="0" /></td>
             <td class="slot-gap calc-cell">0</td>
           </tr>
@@ -602,14 +625,15 @@
         ? `Total annual cost includes ₹${fmtNum(staffCompLakh)} lakh in staff substitution compensation.`
         : "Comparison excludes additional teacher substitution compensation (set to ₹0 lakh unless supplied by the school).";
 
-      // 4. Peak-slot check (no double counting across slots)
+      // 4. Peak-slot check (no double counting; intern allocation capped by slot & daily capacity)
       let remainingTeacherPool = mainStaff.capacity;
       let remainingInternPool = internCapacity;
 
       let totalNeed = 0;
-      let totalTeacherUsed = 0;
-      let totalInternUsed = 0;
+      let totalTeacherAlloc = 0;
+      let totalInternAlloc = 0;
       let totalGap = 0;
+      let anyInternTrimmed = false;
 
       document.querySelectorAll("#slotsBody tr").forEach((row) => {
         const need = Math.max(0, parseFloat(row.querySelector(".slot-need").value) || 0);
@@ -620,14 +644,16 @@
         remainingTeacherPool = Math.max(0, remainingTeacherPool - teacherCov);
 
         const afterTeacher = Math.max(0, need - teacherCov);
-        const internCov = Math.min(afterTeacher, internAvail, remainingInternPool);
+        const internCapForSlot = Math.min(internAvail, remainingInternPool);
+        if (internCapForSlot < internAvail) anyInternTrimmed = true;
+        const internCov = Math.min(afterTeacher, internCapForSlot);
         remainingInternPool = Math.max(0, remainingInternPool - internCov);
 
         const gap = Math.max(0, need - teacherCov - internCov);
 
         totalNeed += need;
-        totalTeacherUsed += teacherCov;
-        totalInternUsed += internCov;
+        totalTeacherAlloc += teacherCov;
+        totalInternAlloc += internCov;
         totalGap += gap;
 
         const cell = row.querySelector(".slot-gap");
@@ -637,12 +663,16 @@
       });
 
       $("totalNeed").textContent = fmtNum(totalNeed);
-      $("totalStaff").textContent = fmtNum(totalTeacherUsed);
-      $("totalIntern").textContent = fmtNum(totalInternUsed);
+      $("totalStaff").textContent = fmtNum(totalTeacherAlloc);
+      $("totalIntern").textContent = fmtNum(totalInternAlloc);
       $("totalGap").textContent = fmtNum(totalGap);
 
+      const usedIntern = internCapacity - remainingInternPool;
+      const trimNote = anyInternTrimmed
+        ? " Intern allocations were trimmed to stay within available daily intern capacity."
+        : "";
       $("slotPoolNote").textContent =
-        `Daily pools capped against double counting: usable teacher capacity ${fmtNum(mainStaff.capacity)} periods/day, intern capacity ${fmtNum(internCapacity)} periods/day.`;
+        `Daily pools capped against double counting: usable teacher capacity ${fmtNum(mainStaff.capacity)} periods/day; intern capacity used ${fmtNum(usedIntern)} of ${fmtNum(internCapacity)} periods/day.${trimNote}`;
     }
 
     document.querySelectorAll("input").forEach((el) => {
