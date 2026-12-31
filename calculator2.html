@@ -54,40 +54,13 @@
       margin: 0;
     }
 
-    .legend {
-      display: flex;
-      gap: 16px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-
-    .legend span::before {
-      content: "";
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      margin-right: 6px;
-      vertical-align: -1px;
-    }
-
-    .legend .in-key::before {
-      background: var(--surface);
-      border: 1px solid #9ca3af;
-    }
-
-    .legend .out-key::before {
-      background: var(--output-bg);
-      border: 1px solid var(--border);
-    }
-
     section {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 18px 20px;
       margin-bottom: 16px;
+      overflow: hidden;
     }
 
     h2 {
@@ -111,12 +84,25 @@
       gap: 12px;
     }
 
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .period-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
     label {
       display: flex;
       flex-direction: column;
       gap: 5px;
       font-size: 0.78rem;
       color: var(--muted);
+      min-width: 0;
     }
 
     .tag {
@@ -128,8 +114,10 @@
     }
 
     input {
+      width: 100%;
+      min-width: 0;
       height: 36px;
-      padding: 0 10px;
+      padding: 0 8px;
       border: 1px solid #9ca3af;
       border-radius: 6px;
       font-size: 0.9rem;
@@ -161,7 +149,6 @@
     }
 
     td input {
-      width: 100%;
       height: 32px;
     }
 
@@ -177,6 +164,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 10px 12px;
+      min-width: 0;
     }
 
     .out-card .k {
@@ -228,6 +216,12 @@
       border-radius: 8px;
       padding: 12px 16px;
     }
+
+    @media (max-width: 640px) {
+      .grid-3, .period-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -235,10 +229,6 @@
     <header>
       <h1>Substitution Staffing Calculator</h1>
       <p class="subtitle">Sensitivity calculator for 21K daily demand, existing staff capacity, intern trade-off, and peak-slot coverage</p>
-      <div class="legend">
-        <span class="in-key">Editable input</span>
-        <span class="out-key">Calculated output (read-only)</span>
-      </div>
     </header>
 
     <section>
@@ -266,7 +256,7 @@
         </label>
       </div>
 
-      <div class="grid" style="margin-top: 12px;">
+      <div class="grid-3" style="margin-top: 12px;">
         <label>
           <span>Scenario rate 1 (%) <em class="tag">Input</em></span>
           <input id="rate1" type="number" min="0" max="100" step="0.5" value="3" />
@@ -279,9 +269,12 @@
           <span>Scenario rate 3 (%) <em class="tag">Input</em></span>
           <input id="rate3" type="number" min="0" max="100" step="0.5" value="8" />
         </label>
+      </div>
+
+      <div style="margin-top: 12px;">
         <label>
-          <span>Scenario periods 1/2/3 <em class="tag">Input</em></span>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+          <span>Scenario periods options <em class="tag">Input</em></span>
+          <div class="period-inputs">
             <input id="per1" type="number" min="0" step="1" value="3" aria-label="Periods option 1" />
             <input id="per2" type="number" min="0" step="1" value="4" aria-label="Periods option 2" />
             <input id="per3" type="number" min="0" step="1" value="5" aria-label="Periods option 3" />
@@ -350,7 +343,7 @@
       </div>
 
       <h3>Eligible staff capacity sensitivity (illustrative)</h3>
-      <div class="grid" style="margin-bottom: 10px;">
+      <div class="grid-3" style="margin-bottom: 10px;">
         <label>
           <span>Low eligible staff <em class="tag">Input</em></span>
           <input id="sensLow" type="number" min="0" value="100" />
@@ -380,7 +373,7 @@
 
     <section>
       <h2>3. Intern Comparison & Uncovered Periods</h2>
-      <div class="grid">
+      <div class="grid-3">
         <label>
           <span>Number of interns <em class="tag">Input</em></span>
           <input id="internCount" type="number" min="0" value="10" />
